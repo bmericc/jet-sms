@@ -2,7 +2,7 @@
     "name": "bmericc/jet-sms",
     "description": "Sends SMS using JetSms API",
     "homepage": "https://github.com/laravel-notification-channels/jet-sms",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -16,9 +16,9 @@
     "require": {
         "php": "^7.3|^8.0",
         "bmericc/jet-sms-php": "^2.0",
-        "illuminate/notifications":  "^8.0",
-        "illuminate/queue":  "^8.0",
-        "illuminate/support":  "^8.0"
+        "illuminate/notifications": "^8.0|^9.0|^10.0|^11.0",
+        "illuminate/queue": "^8.0|^9.0|^10.0|^11.0",
+        "illuminate/support": "^8.0|^9.0|^10.0|^11.0"
     },
     "require-dev": {
         "mockery/mockery": "^0.9.5",
