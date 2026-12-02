@@ -2,6 +2,7 @@
 
 namespace NotificationChannels\JetSms\Test;
 
+use BahriCanli\JetSms\ShortMessage;
 use Illuminate\Container\Container;
 use Mockery as M;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -63,6 +64,31 @@ class JetSmsChannelTest extends TestCase
         $this->expectException(CouldNotSendNotification::class);
 
         $this->channel->send(new EmptyTestNotifiable(), new TestNotification());
+    }
+
+    public function test_it_uses_the_recipient_from_a_short_message(): void
+    {
+        $message = new ShortMessage('+1234567890', 'foo');
+        $notification = new class($message) extends Notification {
+            private $message;
+
+            public function __construct(ShortMessage $message)
+            {
+                $this->message = $message;
+            }
+
+            public function toJetSms($notifiable): ShortMessage
+            {
+                return $this->message;
+            }
+        };
+        $service = M::mock();
+        $service->shouldReceive('sendShortMessage')->once()
+            ->with($message)
+            ->andReturn($this->responseInterface);
+        JetSms::swap($service);
+
+        $this->channel->send(new \stdClass(), $notification);
     }
 }
 
