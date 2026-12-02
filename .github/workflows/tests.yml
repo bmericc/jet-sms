@@ -59,7 +59,7 @@ jobs:
           fi
           composer update "${constraints[@]}" --no-plugins --no-interaction --prefer-dist --no-progress
 
-      - run: composer test
+      - run: composer --no-plugins test
         if: '!matrix.standalone-phpunit'
 
       - run: phpunit
