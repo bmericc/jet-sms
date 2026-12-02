@@ -19,16 +19,9 @@ use BahriCanli\JetSms\Http\Responses\JetSmsResponseInterface;
 class JetSmsServiceProvider extends ServiceProvider
 {
     /**
-     * Indicates if loading of the provider is deferred.
-     *
-     * @var bool
+     * Register the application services.
      */
-    protected $defer = true;
-
-    /**
-     * Bootstrap the application services.
-     */
-    public function boot()
+    public function register()
     {
         $this->registerJetSmsClient();
         $this->registerJetSmsService();

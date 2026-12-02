@@ -2,6 +2,12 @@
 
 All notable changes to `JetSms` will be documented in this file
 
+## 2.2.0 - 2026-12-02
+
+- Support Laravel 5.3 through 13, including JetSms PHP client versions compatible with Guzzle 6 and 7.
+- Register the JetSms provider through Laravel package discovery on Laravel 5.5 and later.
+- Test notification delivery across Laravel versions in GitHub Actions.
+
 ## 2.0.0 - 2017-02-28
 
 _This update includes api-breaking changes._

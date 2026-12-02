@@ -1,19 +1,15 @@
 <?php
 
-namespace NotificationChannels\JetSMS\Test\Events;
+namespace NotificationChannels\JetSms\Test\Events;
 
 use Mockery as M;
+use PHPUnit\Framework\TestCase;
 use BahriCanli\JetSms\ShortMessage;
 use NotificationChannels\JetSms\Events\SendingMessage;
 
-class SendingMessageTest extends \PHPUnit_Framework_TestCase
+class SendingMessageTest extends TestCase
 {
-    public function setUp()
-    {
-        parent::setUp();
-    }
-
-    public function tearDown()
+    protected function tearDown(): void
     {
         M::close();
 

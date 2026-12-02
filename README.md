@@ -1,15 +1,10 @@
-# JetSms Notification Channel For Laravel 5.3
+# JetSms Notification Channel for Laravel
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/laravel-notification-channels/jet-sms.svg?style=flat-square)](https://packagist.org/packages/laravel-notification-channels/jet-sms)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
-[![Build Status](https://img.shields.io/travis/laravel-notification-channels/jet-sms/master.svg?style=flat-square)](https://travis-ci.org/laravel-notification-channels/jet-sms)
-[![StyleCI](https://styleci.io/repos/74304440/shield?branch=master)](https://styleci.io/repos/74304440)
-[![SensioLabsInsight](https://img.shields.io/sensiolabs/i/ce5f111f-1be4-4848-a87d-7b2570d153d4.svg?style=flat-square)](https://insight.sensiolabs.com/projects/ce5f111f-1be4-4848-a87d-7b2570d153d4)
-[![Quality Score](https://img.shields.io/scrutinizer/g/laravel-notification-channels/jet-sms.svg?style=flat-square)](https://scrutinizer-ci.com/g/laravel-notification-channels/jet-sms)
-[![Code Coverage](https://img.shields.io/scrutinizer/coverage/g/laravel-notification-channels/jet-sms/master.svg?style=flat-square)](https://scrutinizer-ci.com/g/laravel-notification-channels/jet-sms/?branch=master)
-[![Total Downloads](https://img.shields.io/packagist/dt/laravel-notification-channels/jet-sms.svg?style=flat-square)](https://packagist.org/packages/laravel-notification-channels/jet-sms)
+[![Tests](https://github.com/bmericc/jet-sms/actions/workflows/tests.yml/badge.svg)](https://github.com/bmericc/jet-sms/actions/workflows/tests.yml)
 
-This package makes it easy to send notifications using [JetSms](http://www.jetsms.net) with Laravel 5.3.
+This package sends Laravel notifications through [JetSms](http://www.jetsms.net).
+It supports Laravel 5.3 through 13 on PHP 7.3, 7.4, or 8.x, subject to your Laravel version's PHP requirements. Laravel 13 requires PHP 8.3 or newer. Composer's security policy may block installations of end-of-life Laravel releases that have known advisories.
 
 ## Contents
 
@@ -28,27 +23,18 @@ This package makes it easy to send notifications using [JetSms](http://www.jetsm
 
 ## Installation
 
-You can install this package via composer:
+Run these Composer commands in your Laravel application to install the package and register its JetSms client repository.
 
-``` bash
-composer require laravel-notification-channels/jet-sms
+```bash
+composer config repositories.jet-sms git https://github.com/bmericc/jet-sms.git
+composer config repositories.jet-sms-php git https://github.com/bmericc/jet-sms-php.git
+composer require bmericc/jet-sms
 ```
 
-Next add the service provider to your `config/app.php`:
+Laravel 5.5 and later discover the service provider automatically. On Laravel 5.3 or 5.4, add it to `providers` in `config/app.php`.
 
 ```php
-/*
- * Package Service Providers...
- */
-
 NotificationChannels\JetSms\JetSmsServiceProvider::class,
-```
-
-Register the JetSms alias to your application.
-This registration is not optional because the channel itself uses this very alias.
-
-```php
-'JetSms' => NotificationChannels\JetSms\JetSms::class,
 ```
 
 ### Setting up the JetSms service
@@ -79,8 +65,8 @@ configuration to your `config/services.php` file:
 Now you can use the channel in your via() method inside the notification:
 
 ```php
+use Illuminate\Notifications\Notification;
 use NotificationChannels\JetSms\JetSmsChannel;
-use NotificationChannels\JetSms\JetSmsMessage;
 
 class ResetPasswordWasRequested extends Notification
 {
@@ -99,12 +85,11 @@ class ResetPasswordWasRequested extends Notification
      * Get the JetSms representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return string|\NotificationChannels\JetSms\JetSmsMessage
+     * @return string|\BahriCanli\JetSms\ShortMessage
      */
-    public function toJetSms($notifiable) {
+    public function toJetSms($notifiable)
+    {
         return "Test notification";
-        // Or
-        return new ShortMessage($notifiable->phone_number, 'Test notification');
     }
 }
 ```
@@ -125,7 +110,7 @@ class User extends Authenticatable
 
 ### Available methods
 
-JetSms can also be used directly to send short messages.
+Import `NotificationChannels\JetSms\JetSms` to send short messages directly. A notification can also return a `BahriCanli\JetSms\ShortMessage` instance from `toJetSms()` with the recipient and message body.
 
 Examples:
 ```php
@@ -139,14 +124,14 @@ JetSms::sendShortMessages([[
 ]]);
 ```
 
-see: [jet-sms-php](https://github.com/erdemkeren/jet-sms-php) documentation for more information.
+See the [JetSms PHP client](https://github.com/bmericc/jet-sms-php) for more information.
 
 ### Available events
 
 JetSms Notification channel comes with handy events which provides the required information about the SMS messages.
 
 1. **Message Was Sent** (`NotificationChannels\JetSms\Events\MessageWasSent`)
-2. **Messages Were Sent** (`NotificationChannels\JetSms\Events\MessageWasSent`)
+2. **Messages Were Sent** (`NotificationChannels\JetSms\Events\MessagesWereSent`)
 3. **Sending Message** (`NotificationChannels\JetSms\Events\SendingMessage`)
 4. **Sending Messages** (`NotificationChannels\JetSms\Events\SendingMessages`)
 

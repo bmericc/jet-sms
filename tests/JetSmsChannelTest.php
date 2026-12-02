@@ -2,16 +2,20 @@
 
 namespace NotificationChannels\JetSms\Test;
 
-use Exception;
+use Illuminate\Container\Container;
 use Mockery as M;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
 use NotificationChannels\JetSms\JetSms;
 use Illuminate\Notifications\Notification;
 use NotificationChannels\JetSms\JetSmsChannel;
 use BahriCanli\JetSms\Http\Responses\JetSmsResponseInterface;
 use NotificationChannels\JetSms\Exceptions\CouldNotSendNotification;
 
-class JetSmsChannelTest extends \PHPUnit_Framework_TestCase
+class JetSmsChannelTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
      * @var JetSmsChannel
      */
@@ -22,39 +26,43 @@ class JetSmsChannelTest extends \PHPUnit_Framework_TestCase
      */
     private $responseInterface;
 
-    public function setUp()
+    private $previousFacadeApp;
+
+    protected function setUp(): void
     {
         parent::setUp();
 
+        $this->previousFacadeApp = JetSms::getFacadeApplication();
+        JetSms::setFacadeApplication(new Container());
         $this->channel = new JetSmsChannel();
         $this->responseInterface = M::mock(JetSmsResponseInterface::class);
     }
 
-    public function tearDown()
+    protected function tearDown(): void
     {
+        JetSms::clearResolvedInstance('jet-sms');
+        JetSms::setFacadeApplication($this->previousFacadeApp);
+
         parent::tearDown();
     }
 
     public function test_it_sends_notification()
     {
-        JetSms::shouldReceive('sendShortMessage')
+        $service = M::mock();
+        $service->shouldReceive('sendShortMessage')
             ->once()
             ->with('+1234567890', 'foo')
             ->andReturn($this->responseInterface);
+        JetSms::swap($service);
 
         $this->channel->send(new TestNotifiable(), new TestNotification());
     }
 
     public function test_it_throws_exception_if_no_receiver_provided()
     {
-        $e = null;
+        $this->expectException(CouldNotSendNotification::class);
 
-        try {
-            $this->channel->send(new EmptyTestNotifiable(), new TestNotification());
-        } catch (Exception $e) {
-        }
-
-        $this->assertInstanceOf(CouldNotSendNotification::class, $e);
+        $this->channel->send(new EmptyTestNotifiable(), new TestNotification());
     }
 }
 

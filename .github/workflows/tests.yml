@@ -1,0 +1,65 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: '5.3.31', php: '7.4', legacy: true, standalone-phpunit: true }
+          - { laravel: '~5.4.0', php: '7.4', legacy: true }
+          - { laravel: '~5.5.0', php: '7.4', legacy: true }
+          - { laravel: '~5.6.0', php: '7.4', legacy: true }
+          - { laravel: '~5.7.0', php: '7.4', legacy: true, guzzle: '^6.5' }
+          - { laravel: '~5.8.0', php: '7.4', legacy: true }
+          - { laravel: '^6.0', php: '7.4', legacy: true }
+          - { laravel: '^7.0', php: '7.4', legacy: true, guzzle: '^6.5' }
+          - { laravel: '^8.0', php: '7.4', legacy: true }
+          - { laravel: '^9.0', php: '8.2', legacy: true }
+          - { laravel: '^10.0', php: '8.2', legacy: true }
+          - { laravel: '^11.0', php: '8.2', legacy: true }
+          - { laravel: '^12.0', php: '8.2' }
+          - { laravel: '^13.0', php: '8.3' }
+          - { laravel: '^13.0', php: '8.5' }
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: ${{ matrix.standalone-phpunit && 'composer:v2, phpunit:9.6' || 'composer:v2' }}
+          coverage: none
+
+      # Laravel 5.3 requires a PHP-Parser version that conflicts with PHPUnit 9.
+      - name: Use standalone PHPUnit on Laravel 5.3
+        if: matrix.standalone-phpunit
+        run: composer remove --dev phpunit/phpunit --no-update
+
+      - name: Install dependencies
+        env:
+          LARAVEL_VERSION: ${{ matrix.laravel }}
+          GUZZLE_VERSION: ${{ matrix.guzzle }}
+          # Allow testing end-of-life Laravel releases in CI.
+          COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ matrix.legacy && '0' || '1' }}
+        run: |
+          constraints=(--with "laravel/framework:$LARAVEL_VERSION")
+          if [[ -n "$GUZZLE_VERSION" ]]; then
+            constraints+=(--with "guzzlehttp/guzzle:$GUZZLE_VERSION")
+          fi
+          composer update "${constraints[@]}" --no-plugins --no-interaction --prefer-dist --no-progress
+
+      - run: composer test
+        if: '!matrix.standalone-phpunit'
+
+      - run: phpunit
+        if: matrix.standalone-phpunit
